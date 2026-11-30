@@ -928,7 +928,7 @@ with st.sidebar:
 
     st.markdown(
         '<p style="color:var(--footer-color);font-size:0.7rem;text-align:center;margin-top:0.5rem;">'
-        'SpamLens v1.0 · Logistic Regression</p>',
+        'SpamLens v2.0 · Multinomial Naive Bayes</p>',
         unsafe_allow_html=True,
     )
 
@@ -1031,7 +1031,7 @@ elif st.session_state["page"] == "model_info":
                 <div class="hero-line-2">The Model Behind It</div>
             </div>
             <div class="hero-subtitle">
-                SpamLens classifies messages as spam or ham using a tuned Logistic Regression pipeline.
+                SpamLens classifies messages as spam or ham using a Multinomial Naive Bayes pipeline with text preprocessing.
             </div>
             <div class="hero-accent">&nbsp;</div>
         </div>
@@ -1157,10 +1157,12 @@ elif st.session_state["page"] == "model_info":
     steps = [
         ("Raw Text Input",
          "An email or SMS message is fed into the pipeline."),
-        ("Feature Engineering",
-         "12 features will be extracted from the message."),
-        ("Logistic Regression",
-         "A tuned binary classifier outputs the final spam or ham prediction with confidence."),
+        ("Text Cleaning",
+         "The message is lowercased, and emails, URLs, and phone numbers are replaced with normalised tokens."),
+        ("Bag-of-Words",
+         "CountVectorizer converts the cleaned text into word-frequency features."),
+        ("Multinomial Naive Bayes",
+         "A probabilistic classifier outputs the final spam or ham prediction with confidence."),
     ]
 
     for i, (title, desc) in enumerate(steps, 1):
@@ -1181,6 +1183,6 @@ elif st.session_state["page"] == "model_info":
 
     st.markdown("""
         <div class="footer-note">
-            Built with Logistic Regression · sklearn Pipeline · Streamlit
+            Built with Multinomial Naive Bayes · sklearn Pipeline · Streamlit
         </div>
     """, unsafe_allow_html=True)
