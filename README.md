@@ -2,13 +2,13 @@
 
 **Paste a message. Get an instant spam or ham verdict, with a confidence score.**
 
-SpamLens is an end-to-end machine learning project: a labelled dataset of ~5,500 messages, EDA and feature engineering, a comparison of 7 classification algorithms, and a tuned **Logistic Regression** model served through a **Streamlit** web app.
+SpamLens is an end-to-end machine learning project: a labelled dataset of ~5,500 messages, EDA and feature engineering, a comparison of 7 classification algorithms, and a **Multinomial Naive Bayes** model served through a **Streamlit** web app.
 
 🔗 **Live demo:** https://spam-lens.streamlit.app/
 
 | Accuracy   | Spam Precision | Spam Recall | Spam F1    |
 | ---------- | -------------- | ----------- | ---------- |
-| **98.68%** | **97.84%**     | **91.42%**  | **94.51%** |
+| **99.17%** | **96.72%**     | **96.57%**  | **96.64%** |
 
 ---
 
@@ -17,7 +17,8 @@ SpamLens is an end-to-end machine learning project: a labelled dataset of ~5,500
 Spam is annoying, but a real email wrongly sent to the spam folder is worse. SpamLens reads a message and tells you whether it looks like **spam** or **ham** (legitimate), along with how confident it is.
 
 **You provide:** the raw text of an email or SMS. **You get:** a verdict and a confidence percentage.
-> Example output: **Spam Detected** *(Confidence: 96.4%)*
+
+> Example output: **Spam Detected** _(Confidence: 96.4%)_
 
 ---
 
@@ -32,9 +33,9 @@ flowchart LR
 
     subgraph P["Saved sklearn Pipeline  (model/SpamLens.pkl)"]
         direction TB
-        C["1. Feature Engineering<br/><i>FunctionTransformer</i><br/>text → 12 numeric features"]
-        D["2. Preprocessing<br/><i>StandardScaler</i><br/>scales every feature"]
-        E["3. Logistic Regression<br/>outputs spam / ham probabilities"]
+        C["1. Text Cleaning<br/><i>FunctionTransformer</i><br/>lowercase, normalise emails / URLs / phones"]
+        D["2. Bag-of-Words<br/><i>CountVectorizer</i><br/>word-frequency features"]
+        E["3. Multinomial Naive Bayes<br/>outputs spam / ham probabilities"]
         C --> D --> E
     end
 
@@ -46,12 +47,12 @@ flowchart LR
 
 ## 📦 The dataset
 
-|                    |                                                 |
-| ------------------ | ----------------------------------------------- |
-| **Source file**    | `data/email.csv`                                |
-| **Raw size**       | 5,572 rows × 2 columns (`Category`, `Message`)  |
-| **After cleaning** | 5,157 rows                                      |
-| **Target**         | `Category` → `ham` (~87%) / `spam` (~13%)       |
+|                    |                                                |
+| ------------------ | ---------------------------------------------- |
+| **Source file**    | `data/email.csv`                               |
+| **Raw size**       | 5,572 rows × 2 columns (`Category`, `Message`) |
+| **After cleaning** | 5,157 rows                                     |
+| **Target**         | `Category` → `ham` (~87%) / `spam` (~13%)      |
 
 The data is **imbalanced**: only ~12% of messages are spam. That is why accuracy alone is misleading here, and why I tracked spam precision, recall and F1 as well.
 
@@ -62,15 +63,18 @@ The data is **imbalanced**: only ~12% of messages are spam. That is why accuracy
 ```
 SpamLens/
 ├── app.py                          # Streamlit web app
-├── train.py                        # builds and saves the final pipeline
-├── feature_engineering.py          # the 12 text features (used inside the pipeline)
 ├── requirements.txt
 │
+├── src/
+│   ├── train.py                    # builds and saves the final pipeline
+│   └── feature_engineering.py      # text cleaning & normalisation (used inside the pipeline)
+│
 ├── data/
-│   └── email.csv                   # raw data (5,572 rows)
+│   ├── email.csv                   # raw data (5,572 rows)
+│   └── email_spam_features.csv     # pre-computed engineered features
 │
 ├── model/
-│   └── SpamLens.pkl                # trained pipeline (created by train.py)
+│   └── SpamLens.pkl                # trained pipeline (created by src/train.py)
 │
 └── notebooks/
     ├── Exploratory_Data_Analysis.ipynb
@@ -99,7 +103,7 @@ pip install -r requirements.txt
 **2. (Optional) Retrain the model**
 
 ```bash
-python train.py
+python src/train.py
 ```
 
 **3. Launch the app**
@@ -114,13 +118,13 @@ Then open the local URL Streamlit prints (usually `http://localhost:8501`).
 
 ## 🛠 Tech stack
 
-| Purpose         | Tools   |
-| --------------- | --------------  |
-| Language        | Python  |
-| Data & analysis | pandas, NumPy   |
-| Modeling        | scikit-learn    |
-| Persistence     | joblib  |
-| Web app         | Streamlit   |
+| Purpose         | Tools         |
+| --------------- | ------------- |
+| Language        | Python        |
+| Data & analysis | pandas, NumPy |
+| Modeling        | scikit-learn  |
+| Persistence     | joblib        |
+| Web app         | Streamlit     |
 
 ---
 
