@@ -1,48 +1,39 @@
+# === Importing Libraries ==============================
+
+import re
+
+import html
+
+
 # === Feature Engineering ==============================
 
-def feature_construct(data, col='Message'):
+EMAIL_PATTERN = re.compile(r'\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b')
 
-    data = data.copy()                      
-    text = data[col].astype(str)
+URL_PATTERN = re.compile(
+    r'(?:https?://|www\.)\S+'
+    r'|\b[a-z0-9\-]+(?:\.[a-z0-9\-]+)*\.(?:com|net|org|info|biz|tv|co\.uk|uk)\b(?:/\S*)?',
+    flags=re.IGNORECASE,
+)
 
-
-
-    # --- length features ---
-    data['char_len'] = text.str.len()                      
-    data['word_count'] = text.str.split().str.len()  
-
+PHONE_PATTERN = re.compile(r'(?<!\d)\+?\d(?:[\s\-]?\d){9,13}(?!\d)')
 
 
-    # --- number features ---
-    data['digit_count'] = text.str.count(r'\d')            
-    data['has_number'] = (data['digit_count'] > 0).astype(int) 
-    data['number_count'] = text.str.count(r'\d+')
-    data['has_phone'] = text.str.contains(r'\d{10,}').astype(int)
+def clean_text(text):
 
+    text = html.unescape(str(text))        
 
+    text = text.lower().strip()                                  
 
-    # --- link feature ---
-    data['has_url'] = text.str.contains(r'http|www\.|\.com|\.co\.uk', case=False).astype(int)
+    text = EMAIL_PATTERN.sub(' email ', text)                    
 
+    text = URL_PATTERN.sub(' url ', text)                       
 
+    text = PHONE_PATTERN.sub(' phone-number ', text)             
 
-    # --- style features ---
-    data['upper_ratio'] = text.str.count(r'[A-Z]') / data['char_len'].clip(lower=1)
-    data['special_count'] = text.str.count(r'[^A-Za-z0-9\s]')
-    data['exclaim_count'] = text.str.count('!')
-    data['has_currency'] = text.str.contains(r'[£$€]').astype(int)
+    return re.sub(r'\s+', ' ', text).strip()             
 
 
 
-    # --- spam keyword feature ---
-    keywords = r'\b(free|txt|stop|text|mobile|reply|claim|prize|cash|150p|urgent|won|nokia|service|msg|contact|win)\b'
-    data['keyword_count'] = text.str.lower().str.count(keywords)
+def feature_construct(message):
 
-
-
-    # --- Droping Feature ---
-    data.drop(columns=[col], inplace=True)
-
-
-
-    return data
+    return message['Message'].apply(clean_text)

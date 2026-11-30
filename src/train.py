@@ -8,10 +8,10 @@ import pandas as pd
 
 from feature_engineering import feature_construct
 
-from sklearn.preprocessing import StandardScaler, FunctionTransformer
-from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import FunctionTransformer
+from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.pipeline import Pipeline
-from sklearn.linear_model import LogisticRegression
+from sklearn.naive_bayes import MultinomialNB
 
 import joblib
 
@@ -37,8 +37,8 @@ y = data['Category']
 
 model = Pipeline(steps=[
     ('feature_construct', FunctionTransformer(feature_construct)),
-    ('preprocessing', StandardScaler()),
-    ('model', LogisticRegression(C=10, class_weight=None))
+    ('preprocessing', CountVectorizer()),
+    ('model', MultinomialNB())
 ])
 
 start_time = time.time()
